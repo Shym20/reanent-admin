@@ -1,0 +1,647 @@
+// import { useState } from "react";
+// import { useNavigate, Navigate } from "react-router-dom";
+// // material-ui
+// import { useTheme } from "@mui/material/styles";
+
+// import {
+//   Box,
+//   Button,
+//   Checkbox,
+//   FormControl,
+//   FormControlLabel,
+//   FormHelperText,
+//   IconButton,
+//   InputAdornment,
+//   InputLabel,
+//   OutlinedInput,
+//   Stack,
+//   useMediaQuery,
+// } from "@mui/material";
+// // third party
+// import * as Yup from "yup";
+// import { Formik } from "formik";
+// // project imports
+// import useScriptRef from "hooks/useScriptRef";
+// import AnimateButton from "ui-component/extended/AnimateButton";
+// // assets
+// import Visibility from "@mui/icons-material/Visibility";
+// import VisibilityOff from "@mui/icons-material/VisibilityOff";
+// // ============================|| FIREBASE - LOGIN ||============================ //
+
+// import AuthApi from "../../../../apis/auth/auth.api";
+// import { useAuthenticated } from "../../../../hooks/useAuthenticated.hook";
+// import { getUserLocal } from "../../../../utils/localStorage.util";
+// import { useDispatch } from "react-redux";
+
+// import {
+//   updateUser,
+//   updateToken,
+// } from "../../../../redux/redux-slice/user.slice";
+// import { toast } from "react-hot-toast";
+
+// const FirebaseLogin = ({ ...others }) => {
+//   const navigate = useNavigate();
+//   const dispatch = useDispatch();
+//   const authApi = new AuthApi();
+//   const isAuth = useAuthenticated();
+//   const userInfo = getUserLocal();
+//   const theme = useTheme();
+//   const scriptedRef = useScriptRef();
+//   const [checked, setChecked] = useState(true);
+//   const [showPassword, setShowPassword] = useState(false);
+
+//   const handleClickShowPassword = () => {
+//     setShowPassword(!showPassword);
+//   };
+//   const handleMouseDownPassword = (event) => {
+//     event.preventDefault();
+//   };
+
+//   if (isAuth) {
+//     return <Navigate to="/dashboard" />;
+//   } else {
+//     return (
+//       <>
+//         <Formik
+//           initialValues={{
+//             email: "",
+//             password: "",
+//             submit: null,
+//           }}
+//           validationSchema={Yup.object().shape({
+//             email: Yup.string().max(50).required("Email is required"),
+//             password: Yup.string().max(255).required("Password is required"),
+//           })}
+//           onSubmit={async (values, { setErrors, setStatus, setSubmitting }) => {
+//             try {
+//               if (scriptedRef.current) {
+//                 const loginResponse = await authApi.login({
+//                   email: values.email,
+//                   password: values.password,
+//                   type: "Admin",
+//                 });
+//                 console.log(loginResponse);
+//                 if (loginResponse && loginResponse?.data?.code === 200) {
+//                   // dispatch(updateToken(loginResponse.data.data));
+//                   dispatch(updateUser(loginResponse.data.data));
+//                   toast.success(`Login successsfully`);
+//                   navigate("/dashboard", { replace: true });
+//                 } else {
+//                   return toast.error(`Something went wrong!`);
+//                 }
+//                 setStatus({ success: true });
+//                 setSubmitting(false);
+//               }
+//             } catch (err) {
+//               console.error(err);
+//               if (scriptedRef.current) {
+//                 setStatus({ success: false });
+//                 setErrors({ submit: err.message });
+//                 setSubmitting(false);
+//               }
+//             }
+//           }}
+//         >
+//           {({
+//             errors,
+//             handleBlur,
+//             handleChange,
+//             handleSubmit,
+//             isSubmitting,
+//             touched,
+//             values,
+//           }) => (
+//             <form noValidate onSubmit={handleSubmit} {...others}>
+//               <FormControl
+//                 fullWidth
+//                 error={Boolean(touched.email && errors.email)}
+//                 sx={{ ...theme.typography.customInput }}
+//               >
+//                 <InputLabel htmlFor="outlined-adornment-email-login">
+//                   Email
+//                 </InputLabel>
+//                 <OutlinedInput
+//                   id="outlined-adornment-email-login"
+//                   type="email" // ✅ Changed type to email
+//                   value={values.email} // ✅ Changed from values.number to values.email
+//                   name="email" // ✅ Changed from "number" to "email"
+//                   onBlur={handleBlur}
+//                   onChange={handleChange}
+//                   label="Email"
+//                   inputProps={{}}
+//                 />
+//                 {touched.email && errors.email && (
+//                   <FormHelperText
+//                     error
+//                     id="standard-weight-helper-text-email-login"
+//                   >
+//                     {errors.email}
+//                   </FormHelperText>
+//                 )}
+//               </FormControl>
+
+//               <FormControl
+//                 fullWidth
+//                 error={Boolean(touched.password && errors.password)}
+//                 sx={{ ...theme.typography.customInput }}
+//               >
+//                 <InputLabel htmlFor="outlined-adornment-password-login">
+//                   Password
+//                 </InputLabel>
+//                 <OutlinedInput
+//                   id="outlined-adornment-password-login"
+//                   type={showPassword ? "text" : "password"}
+//                   value={values.password}
+//                   name="password"
+//                   onBlur={handleBlur}
+//                   onChange={handleChange}
+//                   endAdornment={
+//                     <InputAdornment position="end">
+//                       <IconButton
+//                         aria-label="toggle password visibility"
+//                         onClick={handleClickShowPassword}
+//                         onMouseDown={handleMouseDownPassword}
+//                         edge="end"
+//                         size="large"
+//                       >
+//                         {showPassword ? <Visibility /> : <VisibilityOff />}
+//                       </IconButton>
+//                     </InputAdornment>
+//                   }
+//                   label="Password"
+//                   inputProps={{}}
+//                 />
+//                 {touched.password && errors.password && (
+//                   <FormHelperText
+//                     error
+//                     id="standard-weight-helper-text-password-login"
+//                   >
+//                     {errors.password}
+//                   </FormHelperText>
+//                 )}
+//               </FormControl>
+//               <Stack
+//                 direction="row"
+//                 alignItems="center"
+//                 justifyContent="space-between"
+//                 spacing={1}
+//               >
+//                 <FormControlLabel
+//                   control={
+//                     <Checkbox
+//                       checked={checked}
+//                       onChange={(event) => setChecked(event.target.checked)}
+//                       name="checked"
+//                       color="primary"
+//                     />
+//                   }
+//                   label="Remember me"
+//                 />
+//               </Stack>
+//               {errors.submit && (
+//                 <Box sx={{ mt: 3 }}>
+//                   <FormHelperText error>{errors.submit}</FormHelperText>
+//                 </Box>
+//               )}
+//               <Box sx={{ mt: 2 }}>
+//                 <AnimateButton>
+//                   <Button
+//                     disableElevation
+//                     disabled={isSubmitting}
+//                     fullWidth
+//                     size="large"
+//                     type="submit"
+//                     variant="contained"
+//                     color="secondary"
+//                   >
+//                     Sign in
+//                   </Button>
+//                 </AnimateButton>
+//               </Box>
+//             </form>
+//           )}
+//         </Formik>
+//       </>
+//     );
+//   }
+// };
+
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTheme } from "@mui/material/styles";
+import {
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  OutlinedInput,
+  Stack,
+  Typography,
+} from "@mui/material";
+import * as Yup from "yup";
+import { Formik } from "formik";
+import useScriptRef from "hooks/useScriptRef";
+import AnimateButton from "ui-component/extended/AnimateButton";
+import AuthApi from "../../../../apis/auth/auth.api";
+import { toast } from "react-hot-toast";
+import { useDispatch } from "react-redux";
+import { updateToken, updateUser } from "redux/redux-slice/user.slice";
+
+const FirebaseLogin = ({ ...others }) => {
+  const navigate = useNavigate();
+  const theme = useTheme();
+  const scriptedRef = useScriptRef();
+  const authApi = new AuthApi();
+  const [otpSent, setOtpSent] = useState(false);
+  const [showOtpInput, setShowOtpInput] = useState(false);
+  const [timer, setTimer] = useState(30);
+  const [canResend, setCanResend] = useState(false);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    let interval;
+    if (otpSent && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setCanResend(true);
+    }
+    return () => clearInterval(interval);
+  }, [otpSent, timer]);
+
+  // Send OTP API call
+  const handleSendOtp = async (values, setSubmitting) => {
+    try {
+      const response = await authApi.sendOtp({ contact: values.contact });
+      if (response?.data?.code === 200) {
+        toast.success("OTP sent successfully!");
+        setOtpSent(true);
+        setShowOtpInput(true);
+        setTimer(30);
+        setCanResend(false);
+      } else {
+        toast.error("Failed to send OTP.");
+      }
+    } catch (error) {
+      toast.error("Error sending OTP.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Verify OTP API call
+  const handleVerifyOtp = async (values, setSubmitting) => {
+    try {
+      const response = await authApi.verifyOtp({
+        contact: values.contact,
+        otp: values.otp,
+      });
+
+      if (response?.data?.code === 200) {
+        toast.success("OTP Verified Successfully!");
+        dispatch(updateToken(response?.data?.token))
+        dispatch(updateUser(response.data.data));
+        navigate("/dashboard"); // Redirect after verification
+      } else {
+        toast.error("Invalid OTP. Please try again.");
+      }
+    } catch (error) {
+      toast.error("Error verifying OTP.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Resend OTP API call
+  const handleResendOtp = async (contact) => {
+    try {
+      const response = await authApi.resendOtp({ contact });
+      if (response?.data?.code === 200) {
+        toast.success("OTP Resent Successfully!");
+        setTimer(30);
+        setCanResend(false);
+      } else {
+        toast.error("Failed to resend OTP.");
+      }
+    } catch (error) {
+      toast.error("Error resending OTP.");
+    }
+  };
+
+  return (
+    <>
+      <Formik
+        initialValues={{
+          contact: "",
+          otp: "",
+          submit: null,
+        }}
+        validationSchema={Yup.object().shape({
+          contact: Yup.string()
+            .matches(/^[0-9]{10}$/, "Enter a valid 10-digit mobile number")
+            .required("Mobile number is required"),
+          otp: showOtpInput
+            ? Yup.string()
+                .matches(/^[0-9]{6}$/, "Enter a valid 6-digit OTP")
+                .required("OTP is required")
+            : Yup.string(),
+        })}
+        onSubmit={(values, { setSubmitting }) =>
+          showOtpInput
+            ? handleVerifyOtp(values, setSubmitting)
+            : handleSendOtp(values, setSubmitting)
+        }
+      >
+        {({
+          errors,
+          handleBlur,
+          handleChange,
+          handleSubmit,
+          isSubmitting,
+          touched,
+          values,
+        }) => (
+          <form noValidate onSubmit={handleSubmit} {...others}>
+            {/* Mobile Number Input */}
+            <FormControl
+              fullWidth
+              error={Boolean(touched.contact && errors.contact)}
+              sx={{ ...theme.typography.customInput }}
+            >
+              <InputLabel htmlFor="outlined-adornment-mobile">
+                Mobile Number
+              </InputLabel>
+              <OutlinedInput
+                id="outlined-adornment-mobile"
+                type="text"
+                value={values.contact}
+                name="contact"
+                onBlur={handleBlur}
+                onChange={handleChange}
+                label="Mobile Number"
+                inputProps={{ maxLength: 10 }}
+              />
+              {touched.contact && errors.contact && (
+                <FormHelperText error id="standard-weight-helper-text-mobile">
+                  {errors.contact}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            {/* OTP Input (Shown after OTP is sent) */}
+            {showOtpInput && (
+              <>
+                <FormControl
+                  fullWidth
+                  error={Boolean(touched.otp && errors.otp)}
+                  sx={{ ...theme.typography.customInput, mt: 2 }}
+                >
+                  <InputLabel htmlFor="outlined-adornment-otp">
+                    Enter OTP
+                  </InputLabel>
+                  <OutlinedInput
+                    id="outlined-adornment-otp"
+                    type="text"
+                    value={values.otp}
+                    name="otp"
+                    onBlur={handleBlur}
+                    onChange={handleChange}
+                    label="Enter OTP"
+                    inputProps={{ maxLength: 6 }}
+                  />
+                  {touched.otp && errors.otp && (
+                    <FormHelperText error id="standard-weight-helper-text-otp">
+                      {errors.otp}
+                    </FormHelperText>
+                  )}
+                </FormControl>
+
+                {/* Timer + Resend OTP */}
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  sx={{ mt: 2 }}
+                >
+                  <Typography color="textSecondary">
+                    Resend OTP in: <strong>{timer}s</strong>
+                  </Typography>
+                  <Button
+                    variant="text"
+                    disabled={!canResend}
+                    onClick={() => handleResendOtp(values.contact)}
+                    color="primary"
+                  >
+                    Resend OTP
+                  </Button>
+                </Stack>
+              </>
+            )}
+
+            {/* Submit Button */}
+            <Box sx={{ mt: 2 }}>
+              <AnimateButton>
+                <Button
+                  disableElevation
+                  disabled={isSubmitting}
+                  fullWidth
+                  size="large"
+                  type="submit"
+                  variant="contained"
+                  color="secondary"
+                >
+                  {showOtpInput ? "Verify OTP" : "Send OTP"}
+                </Button>
+              </AnimateButton>
+            </Box>
+          </form>
+        )}
+      </Formik>
+    </>
+  );
+};
+
+export default FirebaseLogin;
+
+// import { useState } from "react";
+// import { useNavigate } from "react-router-dom";
+// import { useTheme } from "@mui/material/styles";
+// import {
+//   Box,
+//   Button,
+//   FormControl,
+//   FormHelperText,
+//   InputLabel,
+//   OutlinedInput,
+// } from "@mui/material";
+// import * as Yup from "yup";
+// import { Formik } from "formik";
+// import useScriptRef from "hooks/useScriptRef";
+// import AnimateButton from "ui-component/extended/AnimateButton";
+// import AuthApi from "../../../../apis/auth/auth.api";
+// import { toast } from "react-hot-toast";
+
+// const FirebaseLogin = ({ ...others }) => {
+//   const navigate = useNavigate();
+//   const theme = useTheme();
+//   const scriptedRef = useScriptRef();
+//   const authApi = new AuthApi();
+//   const [otpSent, setOtpSent] = useState(false);
+//   const [mobileNo, setMobileNo] = useState(""); // Store mobile number
+
+//   // Handle OTP sending
+//   const handleSendOtp = async (values, setSubmitting) => {
+//     try {
+//       console.log("Sending OTP to:", values.contact);
+//       const response = await authApi.sendOtp({ contact: values.contact });
+
+//       if (response?.data?.code === 200) {
+//         toast.success("OTP sent successfully!");
+//         setOtpSent(true);
+//         setMobileNo(values.contact);
+//       } else {
+//         toast.error(response?.data?.message || "Failed to send OTP.");
+//       }
+//     } catch (error) {
+//       console.error("Error in sending OTP:", error);
+//       toast.error("Error sending OTP.");
+//     } finally {
+//       setSubmitting(false);
+//     }
+//   };
+
+//   // Handle OTP verification
+//   const handleVerifyOtp = async (values, setSubmitting) => {
+//     try {
+//       console.log("Verifying OTP for:", mobileNo);
+//       const response = await authApi.verifyOtp({
+//         contact: mobileNo, // Send contact instead of mobileNo
+//         otp: values.otp, // Send otp instead of Otp
+//       });
+
+//       if (response?.data?.code === 200) {
+//         toast.success("OTP verified successfully!");
+//         navigate("/dashboard"); // Redirect after success
+//       } else {
+//         toast.error(response?.data?.message || "Invalid OTP.");
+//       }
+//     } catch (error) {
+//       console.error("Error in verifying OTP:", error);
+//       toast.error("Error verifying OTP.");
+//     } finally {
+//       setSubmitting(false);
+//     }
+//   };
+
+//   return (
+//     <>
+//       <Formik
+//         initialValues={{
+//           contact: "",
+//           otp: "",
+//         }}
+//         validationSchema={Yup.object().shape({
+//           contact: Yup.string()
+//             .matches(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number")
+//             .required("Mobile number is required"),
+//           otp: otpSent
+//             ? Yup.string()
+//                 .length(6, "Enter a valid 6-digit OTP")
+//                 .required("OTP is required")
+//             : Yup.string(), // No validation if OTP is not required
+//         })}
+//         onSubmit={(values, { setSubmitting }) => {
+//           otpSent
+//             ? handleVerifyOtp(values, setSubmitting)
+//             : handleSendOtp(values, setSubmitting);
+//         }}
+//       >
+//         {({
+//           errors,
+//           handleBlur,
+//           handleChange,
+//           handleSubmit,
+//           isSubmitting,
+//           touched,
+//           values,
+//         }) => (
+//           <form noValidate onSubmit={handleSubmit} {...others}>
+//             {!otpSent && (
+//               <FormControl
+//                 fullWidth
+//                 error={Boolean(touched.contact && errors.contact)}
+//                 sx={{ ...theme.typography.customInput }}
+//               >
+//                 <InputLabel htmlFor="outlined-adornment-mobile">
+//                   Mobile Number
+//                 </InputLabel>
+//                 <OutlinedInput
+//                   id="outlined-adornment-mobile"
+//                   type="text"
+//                   value={values.contact}
+//                   name="contact"
+//                   onBlur={handleBlur}
+//                   onChange={handleChange}
+//                   label="Mobile Number"
+//                   inputProps={{ maxLength: 10 }}
+//                 />
+//                 {touched.contact && errors.contact && (
+//                   <FormHelperText error id="standard-weight-helper-text-mobile">
+//                     {errors.contact}
+//                   </FormHelperText>
+//                 )}
+//               </FormControl>
+//             )}
+
+//             {otpSent && (
+//               <FormControl
+//                 fullWidth
+//                 error={Boolean(touched.otp && errors.otp)}
+//                 sx={{ ...theme.typography.customInput }}
+//               >
+//                 <InputLabel htmlFor="outlined-adornment-otp">
+//                   Enter OTP
+//                 </InputLabel>
+//                 <OutlinedInput
+//                   id="outlined-adornment-otp"
+//                   type="text"
+//                   value={values.otp}
+//                   name="otp"
+//                   onBlur={handleBlur}
+//                   onChange={handleChange}
+//                   label="Enter OTP"
+//                   inputProps={{ maxLength: 6 }}
+//                 />
+//                 {touched.otp && errors.otp && (
+//                   <FormHelperText error id="standard-weight-helper-text-otp">
+//                     {errors.otp}
+//                   </FormHelperText>
+//                 )}
+//               </FormControl>
+//             )}
+
+//             <Box sx={{ mt: 2 }}>
+//               <AnimateButton>
+//                 <Button
+//                   disableElevation
+//                   disabled={isSubmitting}
+//                   fullWidth
+//                   size="large"
+//                   type="submit"
+//                   variant="contained"
+//                   color="secondary"
+//                 >
+//                   {otpSent ? "Verify OTP" : "Send OTP"}
+//                 </Button>
+//               </AnimateButton>
+//             </Box>
+//           </form>
+//         )}
+//       </Formik>
+//     </>
+//   );
+// };
+
+// export default FirebaseLogin;

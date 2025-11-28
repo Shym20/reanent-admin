@@ -1,0 +1,191 @@
+<Box sx={{ px: { xs: 2, sm: 4 }, py: { xs: 2, sm: 4 } }}>
+        <Paper elevation={4} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 4 }}>
+          <Stack spacing={5}>
+            {/* Download Section */}
+            <Box>
+              <Box
+                display="flex"
+                flexDirection={{ xs: "column", sm: "row" }}
+                alignItems={{ xs: "flex-start", sm: "center" }}
+                justifyContent="space-between"
+                gap={2}
+              >
+                <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+                  Add Level
+                </Typography>
+                <Button
+                  variant="contained"
+                  href={randomDownloadUrl}
+                  download="sample_file.csv"
+                  sx={{
+                    px: 4,
+                    py: 1.5,
+                    fontWeight: 600,
+                    fontSize: "1rem",
+                    borderRadius: 2,
+                    textTransform: "none",
+                    width: { xs: "100%", sm: "auto" },
+                    minWidth: { sm: 180 },
+                  }}
+                >
+                  Download Sample CSV
+                </Button>
+              </Box>
+            </Box>
+
+            <Box
+              sx={{
+                height: "2px",
+                width: "100%",
+                backgroundColor: "#D3D3D3",
+                borderRadius: 1,
+              }}
+            />
+
+            {/* Instructions Section */}
+            <Box>
+              <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
+                📘 Instructions
+              </Typography>
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                component="div"
+              >
+                <ul
+                  style={{ marginTop: 8, paddingLeft: 24, lineHeight: "30px" }}
+                >
+                  <li>
+                    Only <strong>.csv</strong> (Comma-Separated Values) files
+                    are supported.
+                  </li>
+                  <li>
+                    Click on <strong>"Upload CSV File"</strong> and select your
+                    file.
+                  </li>
+                  <li>
+                    After upload, the file name will appear below the input box.
+                  </li>
+                  <li>
+                    Use the <strong>"Download Sample CSV"</strong> button to get
+                    a reference file.
+                  </li>
+                  <li>
+                    Ensure your file structure matches the sample for successful
+                    parsing.
+                  </li>
+                </ul>
+              </Typography>
+            </Box>
+
+            <Box
+              sx={{
+                height: "2px",
+                width: "100%",
+                backgroundColor: "#D3D3D3",
+                borderRadius: 1,
+                my: 2,
+              }}
+            />
+
+            {/* Upload Section */}
+            <Box>
+              <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
+                📤 Upload CSV File
+              </Typography>
+
+              <Box
+                display="flex"
+                flexDirection={{ xs: "column", sm: "row" }}
+                alignItems="center"
+                justifyContent="space-between"
+                mt={2}
+                gap={2}
+              >
+                <Button
+                  onClick={handleClick}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 600,
+                    px: 4,
+                    py: 1.5,
+                    fontSize: "1rem",
+                    border: "2px dashed #1976d2",
+                    backgroundColor: "#e3f2fd",
+                    color: "#0d47a1",
+                    borderRadius: 2,
+                    width: { xs: "100%", sm: "auto" },
+                    minWidth: { sm: 180 },
+                    height: 56,
+                    "&:hover": {
+                      backgroundColor: "#bbdefb",
+                      borderColor: "#1565c0",
+                    },
+                  }}
+                >
+                  📁 Select CSV File
+                </Button>
+
+                <input
+                  type="file"
+                  accept=".csv"
+                  ref={fileInputRef}
+                  style={{ display: "none" }}
+                  onChange={handleFileUpload}
+                />
+              </Box>
+
+              {csvFile && (
+                <Box
+                  mt={2}
+                  display="flex"
+                  flexDirection={{ xs: "column", sm: "row" }}
+                  alignItems="center"
+                  justifyContent="space-between"
+                  gap={1}
+                >
+                  <Typography variant="body2" color="text.secondary">
+                    ✅ Uploaded: <strong>{csvFile.name}</strong>
+                  </Typography>
+                  <IconButton
+                    aria-label="Clear file"
+                    onClick={() => setCsvFile(null)}
+                  >
+                    <CloseIcon />
+                  </IconButton>
+                </Box>
+              )}
+            </Box>
+
+            {/* Submit Button */}
+            <Box display="flex" justifyContent="center" mt={2}>
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                sx={{
+                  px: 6,
+                  py: 2,
+                  fontSize: "1.2rem",
+                  fontWeight: 700,
+                  borderRadius: 2,
+                  maxWidth: 300,
+                  width: "100%",
+                  height: 56,
+                  "&.Mui-disabled": {
+                    backgroundColor: "#e3f2fd",
+                    color: "#0d47a1",
+                  },
+                }}
+                disabled={!csvFile}
+                onClick={() => {
+                  toast.success("Successfully submitted");
+                  setCsvFile(null);
+                }}
+              >
+                Submit
+              </Button>
+            </Box>
+          </Stack>
+        </Paper>
+      </Box>
